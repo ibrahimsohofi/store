@@ -1,43 +1,36 @@
 {
-  "name": "sohofibrico",
-  "module": "index.ts",
-  "type": "module",
+  "name": "sohofibrico-website",
+  "version": "1.0.0",
   "private": true,
-  "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
+  "description": "SOHOFI BRICO — boutique en ligne (quincaillerie / droguerie), bilingue FR / AR, alimentée par le catalogue products_manager",
+  "scripts": {
+    "dev": "bun scripts/ensure-db.mjs && next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "baseline-browser-mapping": "^2.9.8",
-    "caniuse-lite": "^1.0.30001760",
-    "concurrently": "^9.2.1",
-    "framer-motion": "^14.6.0",
-    "lodash": "^4.17.21",
-    "lucide-react": "^1.61.0",
-    "tailwindcss-animate": "^1.0.7"
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^0.544.0",
+    "mysql2": "^3.14.3",
+    "next": "^16.0.0",
+    "next-themes": "^0.4.6",
+    "radix-ui": "^1.10.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.3.1"
   },
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "dev": "bun scripts/ensure-mysql.mjs && concurrently -k -n products_api,sales_api,finance_api,products_ui,sales_ui,finance_ui,preview -c yellow,red,cyan,blue,green,white,magenta \"cd products_manager/backend && PORT=5000 bun run dev\" \"cd sales_manager/server && PORT=3001 bun run dev\" \"cd finance_manager/server && PORT=3002 bun run dev\" \"cd products_manager && bun run dev:frontend -- --port 5183\" \"cd sales_manager && VITE_PRODUCTS_MANAGER_URL=same-origin VITE_SALES_MANAGER_URL=same-origin bun run dev:frontend -- --port 5184\" \"cd finance_manager && bun run dev:frontend -- --port 5185\" \"bun scripts/preview-gateway.mjs\"",
-    "dev:products": "bun scripts/ensure-mysql.mjs && cd products_manager && PORT=5000 bun run dev",
-    "dev:sales": "cd sales_manager && bun run dev:preview",
-    "dev:launcher": "cd launcher && LAUNCHER_START_APPS=0 bun run dev -- --port 5173",
-    "dev:all": "cd launcher && bun run dev",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ibrahimsohofi/sohofibrico.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/ibrahimsohofi/sohofibrico/issues"
-  },
-  "homepage": "https://github.com/ibrahimsohofi/sohofibrico#readme"
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.14",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "playwright": "^1.66.1",
+    "tailwindcss": "^4.1.14",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^5.9.3"
+  }
 }

@@ -1,0 +1,356 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ==========================================================================
+   SOHOFI BRICO — Boutique en ligne
+   Same brand DNA as the manager suite (navy #07294D, orange #F76B03) on a warm
+   cream paper base. Instrument Serif headlines, Schibsted Grotesk UI, IBM Plex
+   Sans Arabic / Noto Kufi Arabic for the Arabic (RTL) version.
+   ========================================================================== */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-paper: var(--paper);
+  --color-rule: var(--rule);
+  --color-gain: var(--gain);
+  --color-gain-soft: var(--gain-soft);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-due: var(--due);
+  --color-due-soft: var(--due-soft);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-arabic: var(--font-arabic);
+  --font-mono: var(--font-mono);
+}
+
+:root {
+  --font-display: "Instrument Serif", "Noto Kufi Arabic", Georgia, serif;
+  --font-sans: "Schibsted Grotesk", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Brand (logo) */
+  --navy: #07294d;
+  --navy-deep: #052243;
+  --brand: #f76b03;
+  --brand-foreground: #ffffff;
+  --brand-soft: #fdecdc;
+
+  --background: #f5f2ea;
+  --paper: #faf8f3;
+  --foreground: #0f1d2c;
+  --card: #ffffff;
+  --card-foreground: #0f1d2c;
+  --popover: #ffffff;
+  --popover-foreground: #0f1d2c;
+  --primary: #07294d;
+  --primary-foreground: #ffffff;
+  --secondary: #ebe5d8;
+  --secondary-foreground: #10233a;
+  --muted: #ede9df;
+  --muted-foreground: #5a6879;
+  --accent: #fdecdc;
+  --accent-foreground: #8a3a02;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --gain: #14744e;
+  --gain-soft: #e2f2e9;
+  --loss: #b3261e;
+  --loss-soft: #fbe7e4;
+  --due: #b45309;
+  --due-soft: #fdf0d9;
+  --rule: #e2dccd;
+  --border: #e3ded1;
+  --input: #d8d2c2;
+  --ring: #f76b03;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --navy: #061627;
+  --navy-deep: #040f1c;
+  --brand: #ff7d1a;
+  --brand-foreground: #0b1624;
+  --brand-soft: #2b1a0a;
+
+  --background: #06111d;
+  --paper: #0b1a2a;
+  --foreground: #e9eef5;
+  --card: #0d1e31;
+  --card-foreground: #e9eef5;
+  --popover: #0e2035;
+  --popover-foreground: #e9eef5;
+  --primary: #ff7d1a;
+  --primary-foreground: #0a1421;
+  --secondary: #13273d;
+  --secondary-foreground: #dce6f2;
+  --muted: #122337;
+  --muted-foreground: #94a8bf;
+  --accent: #1a2f47;
+  --accent-foreground: #ffc79a;
+  --destructive: #f2685e;
+  --destructive-foreground: #0a1421;
+  --gain: #4fd39a;
+  --gain-soft: #0f2b22;
+  --loss: #f68b82;
+  --loss-soft: #2f1516;
+  --due: #ffb04d;
+  --due-soft: #2d1f0b;
+  --rule: #1c3149;
+  --border: #1d334c;
+  --input: #243d5a;
+  --ring: #ff7d1a;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv01";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Arabic (RTL) switches to a purpose-built Arabic face for UI + headings */
+  html[lang="ar"] body {
+    font-family: var(--font-arabic);
+  }
+
+  html[lang="ar"] .font-display {
+    font-family: "Noto Kufi Arabic", var(--font-arabic);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  /* Instrument Serif has no Arabic glyphs: keep italic accents upright in Arabic */
+  html[lang="ar"] .display-italic {
+    font-style: normal;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--brand) 28%, transparent);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  /* Warm cream paper surface with a hairline border — the shop's base card */
+  .paper-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    box-shadow:
+      0 1px 0 rgb(15 29 44 / 0.03),
+      0 10px 24px -18px rgb(7 41 77 / 0.35);
+  }
+
+  /* Navy pegboard: the launcher's signature backdrop */
+  .pegboard {
+    background-color: var(--navy);
+    background-image:
+      radial-gradient(circle at center, rgb(255 255 255 / 0.11) 1.4px, transparent 1.6px),
+      radial-gradient(120% 120% at 85% -10%, rgb(247 107 3 / 0.24) 0%, transparent 55%),
+      linear-gradient(160deg, #07294d 0%, #052243 55%, #041a33 100%);
+    background-size:
+      22px 22px,
+      auto,
+      auto;
+  }
+
+  .pegboard-dark {
+    background-color: #041220;
+    background-image:
+      radial-gradient(circle at center, rgb(255 255 255 / 0.07) 1.4px, transparent 1.6px),
+      radial-gradient(120% 120% at 85% -10%, rgb(247 107 3 / 0.18) 0%, transparent 55%);
+    background-size:
+      22px 22px,
+      auto;
+  }
+
+  /* Blueprint grid used behind product visuals */
+  .blueprint {
+    background-image:
+      linear-gradient(to right, rgb(7 41 77 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(7 41 77 / 0.07) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .dark .blueprint {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  }
+
+  /* Rayon tint: `--rayon` is set inline from the category colour */
+  .rayon-wash {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--rayon, #64748b) 24%, transparent) 0%,
+      color-mix(in srgb, var(--rayon, #64748b) 7%, transparent) 52%,
+      transparent 100%
+    );
+  }
+
+  .dark .rayon-wash {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--rayon, #94a3b8) 34%, transparent) 0%,
+      color-mix(in srgb, var(--rayon, #94a3b8) 11%, transparent) 54%,
+      transparent 100%
+    );
+  }
+
+  .rayon-icon {
+    color: color-mix(in srgb, var(--rayon, #64748b) 88%, #0f1d2c);
+  }
+
+  .dark .rayon-icon {
+    color: color-mix(in srgb, var(--rayon, #94a3b8) 72%, white);
+  }
+
+  .rayon-ring {
+    border-color: color-mix(in srgb, var(--rayon, #64748b) 45%, transparent);
+  }
+
+  .rayon-solid {
+    background-color: var(--rayon, #64748b);
+  }
+
+  .rayon-tint {
+    background-color: color-mix(in srgb, var(--rayon, #64748b) 14%, transparent);
+  }
+
+  /* Orange sweep used by the brand loader */
+  .loader-bar {
+    background-image: linear-gradient(90deg, transparent, var(--brand), transparent);
+    animation: loader-sweep 1.5s ease-in-out infinite;
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  html[lang="ar"] .kicker {
+    letter-spacing: 0.06em;
+    font-family: var(--font-arabic);
+  }
+
+  /* Orange measure rule, like the launcher's underline tick marks */
+  .measure-rule {
+    height: 6px;
+    background-image: repeating-linear-gradient(
+      to right,
+      currentColor 0 1px,
+      transparent 1px 9px
+    );
+    opacity: 0.75;
+  }
+
+  html[dir="rtl"] .measure-rule {
+    transform: scaleX(-1);
+  }
+}
+
+@layer utilities {
+  .container-shop {
+    width: 100%;
+    margin-inline: auto;
+    max-width: 84rem;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-shop {
+      padding-inline: 2rem;
+    }
+  }
+
+  .rise-in {
+    animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes marquee-rule {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

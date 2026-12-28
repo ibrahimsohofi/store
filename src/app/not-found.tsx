@@ -1,0 +1,38 @@
+import { Home, PackageSearch } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { getServerI18n } from "@/lib/i18n/server";
+
+export default async function NotFound() {
+  const { t } = await getServerI18n();
+
+  return (
+    <section className="container-shop py-16 md:py-24">
+      <div className="paper-card mx-auto flex max-w-xl flex-col items-center gap-5 rounded-3xl px-6 py-14 text-center">
+        <span className="flex size-16 items-center justify-center rounded-2xl bg-accent text-brand">
+          <PackageSearch className="size-8" />
+        </span>
+        <div>
+          <p className="kicker text-brand">{t("notFound.kicker")}</p>
+          <h1 className="mt-2 font-display text-3xl leading-tight text-navy sm:text-4xl dark:text-foreground">
+            {t("notFound.title")}
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+            {t("notFound.text")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button asChild variant="brand" size="lg">
+            <Link href="/catalogue">{t("notFound.catalogue")}</Link>
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <Link href="/">
+              <Home />
+              {t("notFound.home")}
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
