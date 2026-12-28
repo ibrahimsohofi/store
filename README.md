@@ -1,5 +1,7 @@
 # SOHOFI BRICO — Boutique en ligne (`sohofibrico-website`)
 
+Repository: <https://github.com/ibrahimsohofi/store> (`main`)
+
 E-commerce storefront for **SOHOFI BRICO**, the Moroccan hardware shop (*quincaillerie / droguerie*).
 Bilingual **French / Arabic (RTL)**, prices in **MAD**, light & dark mode, wired to the real stock of
 the shop.
@@ -76,6 +78,18 @@ bun run build     # production build
 bun run start     # serve the production build
 bun run lint      # tsc --noEmit
 ```
+
+### Smoke test (Playwright)
+
+With the dev server running:
+
+```bash
+bunx playwright install chromium   # once
+bun scripts/e2e-smoke.mjs          # 27 checks: search, filters, cart, order, tracking, contact, FR/AR, dark, admin, mobile
+```
+
+Screenshots are written to `/tmp/shots`. The script drives a real browser through the full
+purchase flow and fails (exit 1) if any check breaks.
 
 ## Project layout
 
