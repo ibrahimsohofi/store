@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
 import { createOrder, validateOrderPayload } from "@/lib/orders";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+
+const ORDER_LIMIT = 12;
+const ORDER_WINDOW_MS = 10 * 60 * 1000;
 
 export async function POST(request: Request) {
+  const limit = rateLimit(`orders:${clientIp(request)}`, ORDER_LIMIT, ORDER_WINDOW_MS);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { ok: false, error: "rate_limited", retryAfter: limit.retryAfterSeconds },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();

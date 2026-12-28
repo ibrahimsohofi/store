@@ -2,10 +2,13 @@ import { ArrowRight, MessageCircle, Store, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { SectionHeading } from "@/components/home/HomeSections";
 import { ProductPurchase } from "@/components/product/ProductPurchase";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PriceLabel } from "@/components/shop/PriceLabel";
 import { ProductGrid } from "@/components/shop/ProductGrid";
+import { ProductGridSkeleton } from "@/components/shop/ProductGridSkeleton";
 import { ProductVisual } from "@/components/shop/ProductVisual";
 import { StockPill } from "@/components/shop/StockPill";
 import { getProduct, getRelatedProducts, type ProductDetailData } from "@/lib/catalogue";
@@ -13,6 +16,7 @@ import { categoryVisual } from "@/lib/categories";
 import { formatPrice, refLabel, stockState } from "@/lib/format";
 import { localized } from "@/lib/i18n";
 import { getServerI18n } from "@/lib/i18n/server";
+import { productBreadcrumbJsonLd, productJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
@@ -24,13 +28,81 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { id } = await params;
   const productId = Number.parseInt(id, 10);
   const product = Number.isFinite(productId) && productId > 0 ? await getProduct(productId) : null;
-  if (!product) return { title: "Produit introuvable" };
+  if (!product) {
+    return { title: "Produit introuvable", robots: { index: false, follow: true } };
+  }
   const { lang } = await getServerI18n();
   const name = localized(product.name, product.name_fr, product.name_ar, lang);
+  const categoryLabel = product.category_id
+    ? localized(
+        product.category_name ?? "",
+        product.category_name_fr,
+        product.category_name_ar,
+        lang,
+      )
+    : "";
+  const productDescription = localized(
+    product.description ?? "",
+    product.description_fr,
+    product.description_ar,
+    lang,
+  ).trim();
+  const priceText = formatPrice(product.selling_price, lang);
+  const description = (
+    productDescription ||
+    `${name}${categoryLabel ? ` — ${categoryLabel}` : ""} · ${priceText} · Retrait au magasin ou livraison avec SOHOFI BRICO.`
+  ).slice(0, 300);
+  const url = `/produit/${product.id}`;
+  const title = `${name} — ${priceText}`;
+
   return {
-    title: name,
-    description: `${name} — ${formatPrice(product.selling_price, lang)} · ${product.category_name ?? ""} · SOHOFI BRICO`,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      url,
+      title: `${title} — SOHOFI BRICO`,
+      description,
+      images: [{ url: "/sohofibrico_icon.webp", width: 512, height: 512, alt: name }],
+    },
+    twitter: {
+      card: "summary",
+      title: `${title} — SOHOFI BRICO`,
+      description,
+      images: ["/sohofibrico_icon.webp"],
+    },
   };
+}
+
+async function RelatedProducts({
+  product,
+  categoryHref,
+}: {
+  product: ProductDetailData;
+  categoryHref: string | null;
+}) {
+  const { t } = await getServerI18n();
+  const related = await getRelatedProducts(product, 4);
+  if (related.length === 0) return null;
+
+  return (
+    <section className="mt-16">
+      <SectionHeading
+        kicker={t("product.relatedKicker")}
+        title={
+          <>
+            {t("product.related").replace(/\.$/, "")}
+            <span className="text-brand">.</span>
+          </>
+        }
+        action={categoryHref ? { href: categoryHref, label: t("product.backToRayon") } : undefined}
+      />
+      <div className="mt-7">
+        <ProductGrid products={related} />
+      </div>
+    </section>
+  );
 }
 
 function SpecRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -49,7 +121,6 @@ export default async function ProductPage({ params }: { params: Params }) {
   if (!product) notFound();
 
   const { t, lang } = await getServerI18n();
-  const related = await getRelatedProducts(product, 4);
 
   const visual = categoryVisual(product.category_id ?? 0, product.category_name ?? product.name);
   const CategoryIcon = visual.icon;
@@ -85,6 +156,23 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <div className="container-shop pt-6 pb-10 md:pt-8">
+      <JsonLd
+        data={[
+          productJsonLd(
+            product,
+            name,
+            categoryLabel,
+            product.category_id ? `/catalogue?category=${visual.slug}` : null,
+          ),
+          productBreadcrumbJsonLd(
+            product.id,
+            name,
+            product.category_id
+              ? { label: categoryLabel, path: `/catalogue?category=${visual.slug}` }
+              : undefined,
+          ),
+        ]}
+      />
       <nav className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Link href="/" className="transition-colors hover:text-brand">
           {t("nav.home")}
@@ -262,27 +350,12 @@ export default async function ProductPage({ params }: { params: Params }) {
       </div>
 
       {/* -------------------------------------------------------- related -- */}
-      {related.length > 0 && (
-        <section className="mt-16">
-          <SectionHeading
-            kicker={t("product.relatedKicker")}
-            title={
-              <>
-                {t("product.related").replace(/\.$/, "")}
-                <span className="text-brand">.</span>
-              </>
-            }
-            action={
-              product.category_id
-                ? { href: `/catalogue?category=${visual.slug}`, label: t("product.backToRayon") }
-                : undefined
-            }
-          />
-          <div className="mt-7">
-            <ProductGrid products={related} />
-          </div>
-        </section>
-      )}
+      <Suspense fallback={<ProductGridSkeleton count={4} className="mt-16" />}>
+        <RelatedProducts
+          product={product}
+          categoryHref={product.category_id ? `/catalogue?category=${visual.slug}` : null}
+        />
+      </Suspense>
 
       {siteConfig.phone && (
         <p className="mt-10 text-center text-sm text-muted-foreground">

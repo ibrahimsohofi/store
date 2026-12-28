@@ -49,7 +49,7 @@ export function MobileNav({ rayons }: { rayons: RayonLink[] }) {
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
-          <HeaderSearch onDone={() => setOpen(false)} />
+          <HeaderSearch variant="light" onDone={() => setOpen(false)} />
 
           <nav className="mt-5 flex flex-col gap-0.5">
             {LINKS.map((link) => {

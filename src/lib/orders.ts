@@ -321,11 +321,34 @@ export async function getOrderByNumber(number: string): Promise<Order | null> {
   }
 }
 
-export async function listOrders(limit = 60): Promise<Order[]> {
+export type OrderListOptions = {
+  limit?: number;
+  status?: OrderStatus | "all";
+  /** Matches order number, customer name, phone or e-mail. */
+  q?: string;
+};
+
+export async function listOrders(options: OrderListOptions = {}): Promise<Order[]> {
+  const limit = Math.min(Math.max(options.limit ?? 60, 1), 200);
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+
+  if (options.status && options.status !== "all") {
+    clauses.push("status = ?");
+    params.push(options.status);
+  }
+  const term = (options.q ?? "").trim().slice(0, 80);
+  if (term) {
+    const like = `%${term.replace(/[\\%_]/g, (match) => `\\${match}`)}%`;
+    clauses.push("(order_number LIKE ? OR customer_name LIKE ? OR phone LIKE ? OR email LIKE ?)");
+    params.push(like, like, like, like);
+  }
+  const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+
   try {
     const orderRows = await queryWebsite<RowDataPacket>(
-      `SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT ?`,
-      [Math.min(Math.max(limit, 1), 200)],
+      `SELECT * FROM orders ${where} ORDER BY created_at DESC, id DESC LIMIT ?`,
+      [...params, limit],
     );
     if (orderRows.length === 0) return [];
     const ids = orderRows.map((row) => Number(row.id));
@@ -358,27 +381,47 @@ export async function updateOrderStatus(id: number, status: OrderStatus): Promis
   }
 }
 
-export async function getOrdersOverview(): Promise<{
+export type OrdersOverview = {
   total: number;
   pending: number;
   revenue: number;
-}> {
+  byStatus: Record<OrderStatus, number>;
+};
+
+const emptyStatusCounts = (): Record<OrderStatus, number> => ({
+  pending: 0,
+  confirmed: 0,
+  ready: 0,
+  completed: 0,
+  cancelled: 0,
+});
+
+export async function getOrdersOverview(): Promise<OrdersOverview> {
   try {
-    const rows = await queryWebsite<
-      RowDataPacket & { total: number; pending: number; revenue: number }
-    >(
-      `SELECT COUNT(*) AS total,
-              COALESCE(SUM(status = 'pending'), 0) AS pending,
-              COALESCE(SUM(CASE WHEN status <> 'cancelled' THEN subtotal ELSE 0 END), 0) AS revenue
-       FROM orders`,
-    );
+    const [rows, statusRows] = await Promise.all([
+      queryWebsite<RowDataPacket & { total: number; pending: number; revenue: number }>(
+        `SELECT COUNT(*) AS total,
+                COALESCE(SUM(status = 'pending'), 0) AS pending,
+                COALESCE(SUM(CASE WHEN status <> 'cancelled' THEN subtotal ELSE 0 END), 0) AS revenue
+         FROM orders`,
+      ),
+      queryWebsite<RowDataPacket & { status: string; total: number }>(
+        `SELECT status, COUNT(*) AS total FROM orders GROUP BY status`,
+      ),
+    ]);
+    const byStatus = emptyStatusCounts();
+    for (const row of statusRows) {
+      const key = String(row.status) as OrderStatus;
+      if (key in byStatus) byStatus[key] = Number(row.total ?? 0);
+    }
     return {
       total: Number(rows[0]?.total ?? 0),
       pending: Number(rows[0]?.pending ?? 0),
       revenue: Number(rows[0]?.revenue ?? 0),
+      byStatus,
     };
   } catch {
-    return { total: 0, pending: 0, revenue: 0 };
+    return { total: 0, pending: 0, revenue: 0, byStatus: emptyStatusCounts() };
   }
 }
 

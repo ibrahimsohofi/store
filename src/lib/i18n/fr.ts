@@ -41,6 +41,11 @@ export const fr = {
   "common.unavailable.title": "Catalogue momentanément indisponible",
   "common.unavailable.text": "Impossible de joindre le stock du magasin pour l'instant. Réessayez dans un instant.",
 
+  "error.kicker": "Erreur inattendue",
+  "error.title": "Un imprévu s'est produit.",
+  "error.text":
+    "Cette page n'a pas pu s'afficher. Réessayez, ou revenez à l'accueil pour continuer vos achats.",
+
   "home.hero.kicker": "Boutique en ligne · Maroc",
   "home.hero.titleLead": "Tout pour votre chantier,",
   "home.hero.titleAccent": "au même endroit.",
@@ -109,6 +114,13 @@ export const fr = {
   "catalogue.kicker": "Catalogue",
   "catalogue.title": "Tout le magasin.",
   "catalogue.lead": "{count} références actives, mises à jour depuis le stock du magasin.",
+  "catalogue.lead.countOnServer": "Toutes les références actives du magasin, mises à jour depuis son stock.",
+  "catalogue.metaDescription":
+    "Toutes les références SOHOFI BRICO : quincaillerie, droguerie, sanitaire, électricité, peinture et outillage, avec prix en dirhams et stock réel du magasin.",
+  "search.searching": "Recherche…",
+  "search.noResults": "Aucun résultat pour « {q} »",
+  "search.viewAll": "Voir tous les résultats ({count})",
+  "search.suggestions": "Suggestions",
   "catalogue.searchLabel": "Rechercher",
   "catalogue.searchPlaceholder": "Nom, référence, code-barres…",
   "catalogue.rayons": "Rayons",
@@ -232,6 +244,8 @@ export const fr = {
   "checkout.emptyCart": "Votre panier est vide : ajoutez un article avant de commander.",
   "checkout.errorGeneric":
     "La commande n'a pas pu être envoyée. Réessayez ou appelez le magasin.",
+  "checkout.errorRateLimit":
+    "Trop de demandes envoyées depuis cet appareil. Réessayez dans quelques minutes ou appelez le magasin.",
   "checkout.errorStock": "Certains articles ne sont plus disponibles :",
   "checkout.stock.missing": "n'est plus au catalogue",
   "checkout.stock.out": "en rupture de stock",
@@ -298,6 +312,8 @@ export const fr = {
   "contact.success":
     "Message envoyé — merci ! Le magasin vous répond pendant les heures d'ouverture.",
   "contact.error": "Le message n'a pas pu être envoyé. Réessayez ou appelez le magasin.",
+  "contact.errorRateLimit":
+    "Trop de messages envoyés depuis cet appareil. Réessayez dans quelques minutes ou appelez le magasin.",
   "contact.form.title": "Écrire au magasin",
   "contact.info.title": "Le magasin",
   "contact.address": "Adresse",
@@ -366,6 +382,12 @@ export const fr = {
   "admin.stats.pending": "À confirmer",
   "admin.stats.revenue": "Montant (hors devis)",
   "admin.empty": "Aucune commande pour le moment.",
+  "admin.emptyFiltered": "Aucune commande ne correspond à ce filtre.",
+  "admin.filter.all": "Toutes",
+  "admin.searchPlaceholder": "N° de commande, client, téléphone…",
+  "admin.count.zero": "Aucune commande",
+  "admin.count.one": "1 commande",
+  "admin.count.other": "{count} commandes",
   "admin.table.order": "Commande",
   "admin.table.customer": "Client",
   "admin.table.items": "Articles",

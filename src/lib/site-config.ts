@@ -10,6 +10,8 @@ const env = (key: string, fallback: string) => {
 export const siteConfig = {
   name: "SOHOFI BRICO",
   tagline: "Quincaillerie · Droguerie · Sanitaire · Électricité",
+  /** Public origin used for canonical URLs, sitemap, Open Graph and JSON-LD. */
+  siteUrl: env("NEXT_PUBLIC_SITE_URL", "https://sohofibrico.ma").replace(/\/+$/, ""),
   phone: env("NEXT_PUBLIC_SHOP_PHONE", "+212 5 00 00 00 00"),
   whatsapp: env("NEXT_PUBLIC_SHOP_WHATSAPP", "+212 6 00 00 00 00"),
   email: env("NEXT_PUBLIC_SHOP_EMAIL", "contact@sohofibrico.ma"),

@@ -40,6 +40,22 @@ log(
   await page.locator("dl dd").first().innerText(),
 );
 
+// typeahead in the header (xl breakpoint = visible at 1440)
+const headerSearch = page.locator('header form[role="search"] input');
+await headerSearch.click();
+await headerSearch.fill("ampoule");
+await page.locator('[role="listbox"] [role="option"]').first().waitFor({ state: "visible", timeout: 8000 });
+const suggestionCount = await page.locator('[role="listbox"] [role="option"]').count();
+log("typeahead suggestions", suggestionCount > 0, suggestionCount + " options");
+await page.screenshot({ path: `${SHOTS}/01b-typeahead.png` });
+await headerSearch.press("ArrowDown");
+await page.waitForTimeout(150);
+await headerSearch.press("Enter");
+await waitPath(page, /\/produit\/\d+/);
+await page.waitForTimeout(1200);
+log("typeahead keyboard nav opens product", /\/produit\/\d+/.test(page.url()), page.url());
+await page.goto(BASE + "/", { waitUntil: "networkidle" });
+
 // hero search → catalogue
 const heroInput = page.locator('form[role="search"] input').last();
 await heroInput.fill("ampoule");
@@ -172,6 +188,27 @@ await admin.waitForTimeout(1500);
 await admin.reload({ waitUntil: "networkidle" });
 const confirmed = await admin.locator("select[name=status]").first().inputValue();
 log("admin status update persisted", confirmed === "confirmed", "status=" + confirmed);
+
+// status tab filter
+await admin.getByRole("link", { name: /Confirmée/ }).first().click();
+await admin.waitForFunction(() => location.search.includes("status=confirmed"), null, {
+  timeout: 8000,
+});
+await admin.waitForTimeout(1000);
+const statuses = await admin
+  .locator("select[name=status]")
+  .evaluateAll((els) => els.map((el) => el.value));
+log(
+  "admin status tab filters",
+  statuses.length > 0 && statuses.every((value) => value === "confirmed"),
+  statuses.join(","),
+);
+await admin.screenshot({ path: `${SHOTS}/14-admin-filtered.png` });
+
+// search by order number
+await admin.goto(`${BASE}/admin?q=${orderNumber}`, { waitUntil: "networkidle" });
+const searchCards = await admin.locator("article").count();
+log("admin search finds the order", searchCards === 1, "cards=" + searchCards);
 await admin.close();
 
 /* ------------------------------------------------------------- mobile run -- */

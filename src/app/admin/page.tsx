@@ -1,4 +1,4 @@
-import { Clock, Lock, LogOut, MapPin, MessageCircle, Phone, Store, Truck } from "lucide-react";
+import { Clock, Lock, LogOut, MapPin, MessageCircle, Phone, Search, Store, Truck, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { loginAction, logoutAction } from "@/app/admin/actions";
@@ -12,6 +12,8 @@ import { formatDate, formatPrice } from "@/lib/format";
 import type { DictionaryKey } from "@/lib/i18n";
 import { getServerI18n, type ServerI18n } from "@/lib/i18n/server";
 import { getOrdersOverview, listOrders, type Order, type OrderStatus } from "@/lib/orders";
+import { ORDER_STATUSES } from "@/lib/order-statuses";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -28,11 +30,11 @@ const STATUS_BADGE: Record<OrderStatus, "due" | "default" | "gain" | "loss"> = {
   cancelled: "loss",
 };
 
-type Props = { searchParams: Promise<{ error?: string }> };
+type Props = { searchParams: Promise<{ error?: string; status?: string; q?: string }> };
 
 export default async function AdminPage({ searchParams }: Props) {
-  const { error } = await searchParams;
-  const { t, lang } = await getServerI18n();
+  const sp = await searchParams;
+  const { t, tp, lang } = await getServerI18n();
   const admin = await isAdmin();
 
   if (!admin) {
@@ -60,7 +62,7 @@ export default async function AdminPage({ searchParams }: Props) {
               required
               className="h-11 rounded-xl border-border bg-card"
             />
-            {error && <p className="text-xs font-medium text-loss">{t("admin.wrong")}</p>}
+            {sp.error && <p className="text-xs font-medium text-loss">{t("admin.wrong")}</p>}
             <Button type="submit" variant="brand" size="lg" className="mt-2 w-full">
               {t("admin.enter")}
             </Button>
@@ -73,7 +75,36 @@ export default async function AdminPage({ searchParams }: Props) {
     );
   }
 
-  const [orders, overview] = await Promise.all([listOrders(80), getOrdersOverview()]);
+  const validStatus =
+    sp.status && (ORDER_STATUSES as readonly string[]).includes(sp.status)
+      ? (sp.status as OrderStatus)
+      : "all";
+  const q = (sp.q ?? "").trim().slice(0, 80);
+
+  const [orders, overview] = await Promise.all([
+    listOrders({ limit: 80, status: validStatus, q }),
+    getOrdersOverview(),
+  ]);
+
+  const adminHref = (patch: { status?: OrderStatus | "all"; q?: string }) => {
+    const params = new URLSearchParams();
+    const nextStatus = patch.status ?? validStatus;
+    const nextQuery = (patch.q ?? q).trim();
+    if (nextStatus !== "all") params.set("status", nextStatus);
+    if (nextQuery) params.set("q", nextQuery);
+    const qs = params.toString();
+    return qs ? `/admin?${qs}` : "/admin";
+  };
+
+  const tabs: { value: OrderStatus | "all"; label: string; count: number }[] = [
+    { value: "all", label: t("admin.filter.all"), count: overview.total },
+    ...ORDER_STATUSES.map((status) => ({
+      value: status,
+      label: t(`order.status.${status}` as DictionaryKey),
+      count: overview.byStatus[status],
+    })),
+  ];
+  const filtered = validStatus !== "all" || q !== "";
 
   return (
     <section className="container-shop pt-8 pb-10 md:pt-10">
@@ -98,6 +129,7 @@ export default async function AdminPage({ searchParams }: Props) {
         </form>
       </div>
 
+      {/* overview */}
       <dl className="mt-7 grid gap-3 sm:grid-cols-3">
         {[
           { label: t("admin.stats.total"), value: String(overview.total) },
@@ -111,9 +143,73 @@ export default async function AdminPage({ searchParams }: Props) {
         ))}
       </dl>
 
+      {/* status tabs */}
+      <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1">
+        {tabs.map((tab) => {
+          const activeTab = validStatus === tab.value;
+          return (
+            <Link
+              key={tab.value}
+              href={adminHref({ status: tab.value })}
+              aria-current={activeTab ? "page" : undefined}
+              className={cn(
+                "flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-[0.8125rem] font-semibold whitespace-nowrap transition-colors",
+                activeTab
+                  ? "border-brand bg-accent text-brand"
+                  : "border-border bg-card text-foreground hover:border-brand/50 hover:bg-secondary",
+              )}
+            >
+              {tab.label}
+              <span
+                className={cn(
+                  "tabular rounded-full px-1.5 py-0.5 text-[0.625rem] font-bold",
+                  activeTab ? "bg-brand text-white" : "bg-secondary text-muted-foreground",
+                )}
+              >
+                {tab.count}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* search + count */}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <form method="get" action="/admin" className="flex min-w-[16rem] flex-1 items-center gap-2 sm:max-w-md">
+          {validStatus !== "all" && <input type="hidden" name="status" value={validStatus} />}
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              name="q"
+              defaultValue={q}
+              placeholder={t("admin.searchPlaceholder")}
+              aria-label={t("admin.searchPlaceholder")}
+              className="h-10 rounded-xl border-border bg-card pe-3 ps-9 text-sm"
+            />
+          </div>
+          <Button type="submit" variant="outline">
+            {t("common.search")}
+          </Button>
+          {filtered && (
+            <Link
+              href="/admin"
+              aria-label={t("catalogue.reset")}
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <X className="size-4" />
+            </Link>
+          )}
+        </form>
+        <p className="tabular text-sm font-semibold text-muted-foreground">
+          {tp("admin.count", orders.length)}
+        </p>
+      </div>
+
+      {/* orders */}
       {orders.length === 0 ? (
         <div className="paper-card mt-6 rounded-2xl px-6 py-14 text-center text-sm text-muted-foreground">
-          {t("admin.empty")}
+          {filtered ? t("admin.emptyFiltered") : t("admin.empty")}
         </div>
       ) : (
         <div className="mt-6 flex flex-col gap-4">

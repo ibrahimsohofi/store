@@ -351,6 +351,35 @@ export async function getRelatedProducts(product: ProductDetailData, limit = 8):
   }
 }
 
+/* ------------------------------------------------------------ suggestions -- */
+
+export type SuggestionResult = { results: ProductCardData[]; total: number };
+
+/** Typeahead lookup for the header search (name, reference, barcode, rayon). */
+export async function searchSuggestions(query: string, limit = 6): Promise<SuggestionResult> {
+  const q = query.trim().slice(0, 60);
+  if (q.length < 2) return { results: [], total: 0 };
+  const where = buildWhere({ q });
+  const cap = Math.min(Math.max(limit, 1), 10);
+  try {
+    const [countRows, rows] = await Promise.all([
+      queryCatalogue<RowDataPacket & { total: number }>(
+        `SELECT COUNT(*) AS total ${FROM} WHERE ${where.sql}`,
+        where.params,
+      ),
+      queryCatalogue<RowDataPacket>(
+        `SELECT ${CARD_COLUMNS} ${FROM} WHERE ${where.sql}
+         ORDER BY (p.remaining_stock > 0) DESC, (p.selling_price > 1) DESC, p.name ASC LIMIT ?`,
+        [...where.params, cap],
+      ),
+    ]);
+    return { results: rows.map(mapCard), total: asNumber(countRows[0]?.total) };
+  } catch (error) {
+    console.error("[catalogue] searchSuggestions failed:", (error as Error).message);
+    return { results: [], total: 0 };
+  }
+}
+
 /* --------------------------------------------------------------- curation -- */
 
 export async function getCatalogueStats(): Promise<{
@@ -428,6 +457,18 @@ export async function getHeroPicks(): Promise<ProductCardData[]> {
 }
 
 /* ------------------------------------------------------------------ params -- */
+
+/** Lightweight list for sitemap.xml (every active reference). */
+export async function getSitemapProducts(): Promise<{ id: number; updated_at: string }[]> {
+  try {
+    const rows = await queryCatalogue<RowDataPacket & { id: number; updated_at: unknown }>(
+      `SELECT id, updated_at FROM products WHERE is_active = 1 ORDER BY id ASC`,
+    );
+    return rows.map((row) => ({ id: asNumber(row.id), updated_at: toIso(row.updated_at) }));
+  } catch {
+    return [];
+  }
+}
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

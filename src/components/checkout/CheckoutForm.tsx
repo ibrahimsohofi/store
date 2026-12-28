@@ -35,6 +35,7 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [problems, setProblems] = useState<StockProblem[]>([]);
   const [genericError, setGenericError] = useState(false);
+  const [rateLimited, setRateLimited] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const setValue = (key: FieldKey, value: string) => {
@@ -76,6 +77,7 @@ export function CheckoutForm() {
     setErrors({});
     setProblems([]);
     setGenericError(false);
+    setRateLimited(false);
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
@@ -103,6 +105,8 @@ export function CheckoutForm() {
         setErrors(data.fields);
       } else if (data.error === "stock" && Array.isArray(data.problems)) {
         setProblems(data.problems);
+      } else if (response.status === 429 || data.error === "rate_limited") {
+        setRateLimited(true);
       } else {
         setGenericError(true);
       }
@@ -378,6 +382,12 @@ export function CheckoutForm() {
           {genericError && (
             <p className="mt-4 rounded-xl border border-loss/30 bg-loss-soft px-3.5 py-3 text-xs font-medium leading-relaxed text-loss">
               {t("checkout.errorGeneric")}
+            </p>
+          )}
+
+          {rateLimited && (
+            <p className="mt-4 rounded-xl border border-due/30 bg-due-soft px-3.5 py-3 text-xs font-medium leading-relaxed text-due">
+              {t("checkout.errorRateLimit")}
             </p>
           )}
 

@@ -1,41 +1,49 @@
 {
-  "name": "SOHOFIBRICO - Professional Inventory Management",
-  "short_name": "SOHOFIBRICO",
-  "description": "Professional inventory management system for hardware stores and DIY shops in Morocco",
+  "name": "SOHOFI BRICO — Quincaillerie & droguerie",
+  "short_name": "SOHOFI BRICO",
+  "description": "Boutique en ligne SOHOFI BRICO : quincaillerie, droguerie, sanitaire, électricité, peinture et outillage. Prix en dirhams, stock réel du magasin.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#FF6B35",
+  "background_color": "#f5f2ea",
+  "theme_color": "#07294d",
   "orientation": "portrait-primary",
   "scope": "/",
-  "lang": "en",
+  "lang": "fr",
+  "dir": "ltr",
   "icons": [
     {
       "src": "/sohofibrico_icon.webp",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/sohofibrico_logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/webp",
       "purpose": "any"
     },
     {
       "src": "/sohofibrico_icon.webp",
-      "sizes": "32x32",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
       "type": "image/svg+xml"
     }
   ],
-  "categories": ["business", "productivity", "utilities"],
+  "categories": ["shopping", "business"],
   "shortcuts": [
     {
-      "name": "Dashboard",
-      "short_name": "Dashboard",
-      "description": "View inventory dashboard",
-      "url": "/",
-      "icons": [{ "src": "/sohofibrico_icon.webp", "sizes": "32x32", "type": "image/svg+xml" }]
+      "name": "Catalogue",
+      "short_name": "Catalogue",
+      "description": "Parcourir les 4 600 références du magasin",
+      "url": "/catalogue",
+      "icons": [{ "src": "/sohofibrico_icon.webp", "sizes": "512x512", "type": "image/webp" }]
+    },
+    {
+      "name": "Suivre une commande",
+      "short_name": "Suivi",
+      "description": "Retrouver une commande avec son numéro SB-XXXXXX",
+      "url": "/suivi",
+      "icons": [{ "src": "/sohofibrico_icon.webp", "sizes": "512x512", "type": "image/webp" }]
     }
   ]
 }
