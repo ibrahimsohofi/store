@@ -247,6 +247,8 @@ export const fr = {
   "checkout.errorRateLimit":
     "Trop de demandes envoyées depuis cet appareil. Réessayez dans quelques minutes ou appelez le magasin.",
   "checkout.errorStock": "Certains articles ne sont plus disponibles :",
+  "checkout.errorUnavailable":
+    "Les commandes en ligne sont momentanément indisponibles (base de données injoignable). Appelez le magasin pour commander.",
   "checkout.stock.missing": "n'est plus au catalogue",
   "checkout.stock.out": "en rupture de stock",
   "checkout.stock.insufficient": "seulement {available} en stock",
@@ -312,6 +314,8 @@ export const fr = {
   "contact.success":
     "Message envoyé — merci ! Le magasin vous répond pendant les heures d'ouverture.",
   "contact.error": "Le message n'a pas pu être envoyé. Réessayez ou appelez le magasin.",
+  "contact.errorUnavailable":
+    "L'envoi de messages est momentanément indisponible (base de données injoignable). Appelez le magasin.",
   "contact.errorRateLimit":
     "Trop de messages envoyés depuis cet appareil. Réessayez dans quelques minutes ou appelez le magasin.",
   "contact.form.title": "Écrire au magasin",
@@ -359,6 +363,17 @@ export const fr = {
   "footer.admin": "Espace magasin",
   "footer.rights": "SOHOFI BRICO — Tous droits réservés.",
   "footer.madeIn": "Prix en dirhams marocains (MAD).",
+  "footer.credits": "Crédits photos",
+  "credits.kicker": "Bibliothèque photos",
+  "credits.title": "Crédits des photos produits.",
+  "credits.lead":
+    "Les visuels du catalogue proviennent de Wikimedia Commons et sont réutilisés selon leur licence. Chaque photo est une photo de famille : elle illustre le type de produit, pas la référence exacte.",
+  "credits.photo": "Photo",
+  "credits.source": "Fichier d'origine",
+  "credits.author": "Auteur",
+  "credits.license": "Licence",
+  "credits.unknown": "—",
+  "credits.back": "Retour à l'accueil",
 
   "notFound.kicker": "Erreur 404",
   "notFound.title": "Cette page n'existe pas.",
@@ -400,6 +415,11 @@ export const fr = {
   "admin.statusHint": "Le statut est mis à jour dès que vous le changez.",
   "admin.loginTitle": "Accès réservé",
   "admin.loginText": "Saisissez le code du magasin pour voir les commandes reçues.",
+  "admin.unavailableTitle": "Commandes momentanément indisponibles",
+  "admin.unavailableText":
+    "La base de données des commandes n'est pas joignable depuis ce déploiement : les commandes reçues ne peuvent pas être affichées pour le moment. Configurez les variables DB_HOST / DB_PORT / DB_USER / DB_PASSWORD du serveur MySQL, puis rechargez cette page.",
+  "admin.lockedTitle": "Espace magasin verrouillé",
+  "admin.lockedText": "Aucun code d'accès n'est configuré sur ce déploiement : définissez ADMIN_PASSCODE dans les variables d'environnement puis redémarrez le site.",
 } as const;
 
 export type DictionaryKey = keyof typeof fr;

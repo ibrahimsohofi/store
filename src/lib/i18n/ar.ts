@@ -238,6 +238,8 @@ export const ar: Record<DictionaryKey, string> = {
   "checkout.errorRateLimit":
     "طلبات كثيرة من هذا الجهاز. أعد المحاولة بعد بضع دقائق أو اتصل بالمتجر.",
   "checkout.errorStock": "بعض المنتجات لم تعد متوفرة:",
+  "checkout.errorUnavailable":
+    "الطلب عبر الإنترنت غير متاح مؤقتاً (تعذّر الاتصال بقاعدة البيانات). اتصل بالمتجر لإتمام طلبك.",
   "checkout.stock.missing": "لم يعد موجودًا في الكتالوج",
   "checkout.stock.out": "غير متوفر في المخزون",
   "checkout.stock.insufficient": "{available} فقط في المخزون",
@@ -300,6 +302,8 @@ export const ar: Record<DictionaryKey, string> = {
   "contact.sending": "جارٍ الإرسال…",
   "contact.success": "أُرسلت الرسالة — شكرًا! سيجيبك المتجر خلال ساعات العمل.",
   "contact.error": "تعذّر إرسال الرسالة. أعد المحاولة أو اتصل بالمتجر.",
+  "contact.errorUnavailable":
+    "إرسال الرسائل غير متاح مؤقتاً (تعذّر الاتصال بقاعدة البيانات). اتصل بالمتجر.",
   "contact.errorRateLimit": "رسائل كثيرة من هذا الجهاز. أعد المحاولة بعد بضع دقائق أو اتصل بالمتجر.",
   "contact.form.title": "اكتب إلى المتجر",
   "contact.info.title": "المتجر",
@@ -346,6 +350,17 @@ export const ar: Record<DictionaryKey, string> = {
   "footer.admin": "فضاء المتجر",
   "footer.rights": "SOHOFI BRICO — جميع الحقوق محفوظة.",
   "footer.madeIn": "الأسعار بالدرهم المغربي (MAD).",
+  "footer.credits": "اعتمادات الصور",
+  "credits.kicker": "مكتبة الصور",
+  "credits.title": "اعتمادات صور المنتجات.",
+  "credits.lead":
+    "صور الكتالوج مأخوذة من ويكيميديا كومنز وتُستخدم وفق ترخيص كل صورة. كل صورة تمثّل عائلة المنتج وليس المرجع بدقة.",
+  "credits.photo": "الصورة",
+  "credits.source": "الملف الأصلي",
+  "credits.author": "المؤلف",
+  "credits.license": "الترخيص",
+  "credits.unknown": "—",
+  "credits.back": "العودة إلى الرئيسية",
 
   "notFound.kicker": "خطأ 404",
   "notFound.title": "هذه الصفحة غير موجودة.",
@@ -385,4 +400,9 @@ export const ar: Record<DictionaryKey, string> = {
   "admin.statusHint": "تُحدَّث الحالة فور تغييرها.",
   "admin.loginTitle": "دخول خاص",
   "admin.loginText": "أدخل رمز المتجر لعرض الطلبات الواردة.",
+  "admin.unavailableTitle": "الطلبات غير متاحة مؤقتاً",
+  "admin.unavailableText":
+    "تعذّر الاتصال بقاعدة بيانات الطلبات من هذا النشر: لا يمكن عرض الطلبات الواردة حالياً. اضبط متغيرات DB_HOST / DB_PORT / DB_USER / DB_PASSWORD لخادم MySQL ثم أعد تحميل الصفحة.",
+  "admin.lockedTitle": "فضاء المتجر مقفل",
+  "admin.lockedText": "لم يتم تعيين رمز الدخول على هذا النشر: عيّن ADMIN_PASSCODE في متغيرات البيئة ثم أعد تشغيل الموقع.",
 };

@@ -1,0 +1,17 @@
+# SOHOFI BRICO storefront — Netlify deployment
+#
+# The site reads the shop's MySQL catalogue (`products_manager`). When that database is not
+# reachable from the host, it serves the bundled read-only snapshot (`src/data/catalogue-snapshot.json`),
+# so the catalogue keeps browsing. Orders and contact messages always need a reachable MySQL:
+# set DB_HOST / DB_PORT / DB_USER / DB_PASSWORD in the Netlify environment to enable them.
+# Refresh the snapshot with `bun run snapshot` before deploying when the shop catalogue changed.
+
+[build]
+  command = "bun run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

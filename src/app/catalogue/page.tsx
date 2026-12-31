@@ -147,7 +147,7 @@ async function CatalogueResults({ params, categoryId, categorySlug }: ResultsPro
         </div>
       ) : (
         <div className="mt-5">
-          <ProductGrid products={result.products} />
+          <ProductGrid products={result.products} eager />
           <Pagination state={state} page={result.page} totalPages={result.totalPages} />
         </div>
       )}

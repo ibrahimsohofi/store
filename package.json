@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "test": "bun test ./tests"
+    "test": "bun test ./tests",
+    "snapshot": "bun scripts/build-catalogue-snapshot.mjs",
+    "photos:variants": "python3 scripts/build-photo-variants.py"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

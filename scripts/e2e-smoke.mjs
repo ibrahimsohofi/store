@@ -177,7 +177,7 @@ try {
   rejected = false;
 }
 log("admin wrong passcode rejected", rejected);
-await admin.fill("#passcode", "sohofi-brico");
+await admin.fill("#passcode", process.env.ADMIN_PASSCODE || "sohofi-brico");
 await admin.getByRole("button", { name: "Ouvrir l'espace" }).click();
 await admin.waitForSelector("text=Commandes reçues", { timeout: 10000 });
 log("admin logged in", true);

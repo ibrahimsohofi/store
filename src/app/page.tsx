@@ -159,7 +159,7 @@ export default async function HomePage() {
                     }}
                   />
                   <div className="mt-8">
-                    <ProductGrid products={budget} />
+                    <ProductGrid products={budget} eager />
                   </div>
                 </div>
               </div>

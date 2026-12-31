@@ -7,7 +7,20 @@ import {
   type StockFilter,
 } from "@/lib/catalogue-shared";
 import { PRICE_ON_REQUEST_MAX } from "@/lib/format";
-import { queryCatalogue } from "@/lib/db";
+import {
+  snapshotArrivals,
+  snapshotBudgetPicks,
+  snapshotCategories,
+  snapshotHeroPicks,
+  snapshotListProducts,
+  snapshotPriceBounds,
+  snapshotProduct,
+  snapshotRelated,
+  snapshotSitemap,
+  snapshotStats,
+  snapshotSuggestions,
+} from "@/lib/catalogue-snapshot";
+import { isConnectionFailure, queryCatalogue } from "@/lib/db";
 
 export { PER_PAGE, SORT_KEYS, STOCK_FILTERS };
 export type { SortKey, StockFilter };
@@ -174,6 +187,7 @@ export async function getCategories(): Promise<Category[]> {
       in_stock_count: asNumber(row.in_stock_count),
     }));
   } catch (error) {
+    if (isConnectionFailure(error)) return snapshotCategories();
     console.error("[catalogue] getCategories failed:", (error as Error).message);
     return [];
   }
@@ -233,7 +247,9 @@ function buildWhere(query: Partial<CatalogueQuery>) {
       break;
   }
 
-  const hasPriceFilter = query.min !== null || query.max !== null;
+  const hasMin = query.min !== null && query.min !== undefined;
+  const hasMax = query.max !== null && query.max !== undefined;
+  const hasPriceFilter = hasMin || hasMax;
   if (hasPriceFilter) {
     clauses.push("p.selling_price > ?");
     params.push(PRICE_ON_REQUEST_MAX);
@@ -250,12 +266,14 @@ function buildWhere(query: Partial<CatalogueQuery>) {
   return { sql: clauses.join(" AND "), params };
 }
 
+// Every sort ends on `p.id ASC`: two references can share a name with different prices, and an
+// unspecified tie-break would shuffle items between pages.
 const ORDER_BY: Record<SortKey, string> = {
-  pertinence: "(p.remaining_stock > 0) DESC, (p.selling_price > 1) DESC, p.name ASC",
-  price_asc: "(p.selling_price <= 1) ASC, p.selling_price ASC, p.name ASC",
-  price_desc: "(p.selling_price <= 1) ASC, p.selling_price DESC, p.name ASC",
-  name_asc: "p.name ASC",
-  name_desc: "p.name DESC",
+  pertinence: "(p.remaining_stock > 0) DESC, (p.selling_price > 1) DESC, p.name ASC, p.id ASC",
+  price_asc: "(p.selling_price <= 1) ASC, p.selling_price ASC, p.name ASC, p.id ASC",
+  price_desc: "(p.selling_price <= 1) ASC, p.selling_price DESC, p.name ASC, p.id ASC",
+  name_asc: "p.name ASC, p.id ASC",
+  name_desc: "p.name DESC, p.id ASC",
   newest: "p.created_at DESC, p.id DESC",
 };
 
@@ -288,6 +306,7 @@ export async function listProducts(query: CatalogueQuery): Promise<CatalogueResu
 
     return { products: rows.map(mapCard), total, page, totalPages, ok: true };
   } catch (error) {
+    if (isConnectionFailure(error)) return snapshotListProducts(query);
     console.error("[catalogue] listProducts failed:", (error as Error).message);
     return { products: [], total: 0, page: 1, totalPages: 1, ok: false };
   }
@@ -304,7 +323,8 @@ export async function getPriceBounds(): Promise<{ min: number; max: number }> {
       min: Math.floor(asNumber(rows[0]?.min_price, 0)),
       max: Math.ceil(asNumber(rows[0]?.max_price, 1000)),
     };
-  } catch {
+  } catch (error) {
+    if (isConnectionFailure(error)) return snapshotPriceBounds();
     return { min: 0, max: 1000 };
   }
 }
@@ -319,6 +339,7 @@ export async function getProduct(id: number): Promise<ProductDetailData | null> 
     );
     return rows[0] ? mapDetail(rows[0]) : null;
   } catch (error) {
+    if (isConnectionFailure(error)) return snapshotProduct(id);
     console.error("[catalogue] getProduct failed:", (error as Error).message);
     return null;
   }
@@ -346,7 +367,8 @@ export async function getRelatedProducts(product: ProductDetailData, limit = 8):
     );
     related = [...related, ...extra.map(mapCard)];
     return related;
-  } catch {
+  } catch (error) {
+    if (isConnectionFailure(error)) return snapshotRelated(product, limit);
     return [];
   }
 }
@@ -369,12 +391,13 @@ export async function searchSuggestions(query: string, limit = 6): Promise<Sugge
       ),
       queryCatalogue<RowDataPacket>(
         `SELECT ${CARD_COLUMNS} ${FROM} WHERE ${where.sql}
-         ORDER BY (p.remaining_stock > 0) DESC, (p.selling_price > 1) DESC, p.name ASC LIMIT ?`,
+         ORDER BY (p.remaining_stock > 0) DESC, (p.selling_price > 1) DESC, p.name ASC, p.id ASC LIMIT ?`,
         [...where.params, cap],
       ),
     ]);
     return { results: rows.map(mapCard), total: asNumber(countRows[0]?.total) };
   } catch (error) {
+    if (isConnectionFailure(error)) return snapshotSuggestions(q, cap);
     console.error("[catalogue] searchSuggestions failed:", (error as Error).message);
     return { results: [], total: 0 };
   }
@@ -401,7 +424,8 @@ export async function getCatalogueStats(): Promise<{
       available: asNumber(rows[0]?.available),
       out: asNumber(rows[0]?.out_count),
     };
-  } catch {
+  } catch (error) {
+    if (isConnectionFailure(error)) return snapshotStats();
     return { total: 0, available: 0, out: 0 };
   }
 }
@@ -415,7 +439,8 @@ export async function getArrivals(limit = 8): Promise<ProductCardData[]> {
       [PRICE_ON_REQUEST_MAX, limit],
     );
     return rows.map(mapCard);
-  } catch {
+  } catch (error) {
+    if (isConnectionFailure(error)) return snapshotArrivals(limit);
     return [];
   }
 }
@@ -429,7 +454,8 @@ export async function getBudgetPicks(limit = 8): Promise<ProductCardData[]> {
       [PRICE_ON_REQUEST_MAX, limit],
     );
     return rows.map(mapCard);
-  } catch {
+  } catch (error) {
+    if (isConnectionFailure(error)) return snapshotBudgetPicks(limit);
     return [];
   }
 }
@@ -451,7 +477,8 @@ export async function getHeroPicks(): Promise<ProductCardData[]> {
       if (pick && !picks.some((item) => item.id === pick.id)) picks.push(pick);
     }
     return picks;
-  } catch {
+  } catch (error) {
+    if (isConnectionFailure(error)) return snapshotHeroPicks();
     return [];
   }
 }
@@ -465,7 +492,8 @@ export async function getSitemapProducts(): Promise<{ id: number; updated_at: st
       `SELECT id, updated_at FROM products WHERE is_active = 1 ORDER BY id ASC`,
     );
     return rows.map((row) => ({ id: asNumber(row.id), updated_at: toIso(row.updated_at) }));
-  } catch {
+  } catch (error) {
+    if (isConnectionFailure(error)) return snapshotSitemap();
     return [];
   }
 }

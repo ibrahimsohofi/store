@@ -30,6 +30,9 @@ export async function POST(request: Request) {
   }
 
   const saved = await saveContactMessage(parsed.draft);
-  if (!saved) return NextResponse.json({ ok: false, error: "server" }, { status: 500 });
+  if (saved === "unavailable") {
+    return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
+  }
+  if (saved !== "ok") return NextResponse.json({ ok: false, error: "server" }, { status: 500 });
   return NextResponse.json({ ok: true }, { status: 201 });
 }

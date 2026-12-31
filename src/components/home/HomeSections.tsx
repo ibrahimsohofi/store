@@ -80,7 +80,7 @@ export async function HeroPicks({ picks }: { picks: ProductCardData[] }) {
           href={`/produit/${lead.id}`}
           className="paper-card group flex flex-col overflow-hidden rounded-2xl bg-card text-foreground transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_50px_-25px_rgba(0,0,0,0.65)]"
         >
-          <ProductVisual product={lead} lang={lang} size="wide" showRef={false} showCategory={false} />
+          <ProductVisual product={lead} lang={lang} size="wide" showRef={false} showCategory={false} priority />
           <div className="p-4">
             <p className="kicker text-muted-foreground">{lead.category_name}</p>
             <p className="mt-1.5 line-clamp-2 text-[0.9375rem] leading-snug font-semibold">

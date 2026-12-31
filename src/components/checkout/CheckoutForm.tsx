@@ -36,6 +36,7 @@ export function CheckoutForm() {
   const [problems, setProblems] = useState<StockProblem[]>([]);
   const [genericError, setGenericError] = useState(false);
   const [rateLimited, setRateLimited] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const setValue = (key: FieldKey, value: string) => {
@@ -78,6 +79,7 @@ export function CheckoutForm() {
     setProblems([]);
     setGenericError(false);
     setRateLimited(false);
+    setUnavailable(false);
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
@@ -107,6 +109,8 @@ export function CheckoutForm() {
         setProblems(data.problems);
       } else if (response.status === 429 || data.error === "rate_limited") {
         setRateLimited(true);
+      } else if (data.error === "unavailable" || response.status === 503) {
+        setUnavailable(true);
       } else {
         setGenericError(true);
       }
@@ -388,6 +392,12 @@ export function CheckoutForm() {
           {rateLimited && (
             <p className="mt-4 rounded-xl border border-due/30 bg-due-soft px-3.5 py-3 text-xs font-medium leading-relaxed text-due">
               {t("checkout.errorRateLimit")}
+            </p>
+          )}
+
+          {unavailable && (
+            <p className="mt-4 rounded-xl border border-due/30 bg-due-soft px-3.5 py-3 text-xs font-medium leading-relaxed text-due">
+              {t("checkout.errorUnavailable")}
             </p>
           )}
 

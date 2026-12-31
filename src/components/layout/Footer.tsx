@@ -107,7 +107,13 @@ export async function Footer({ rayons }: { rayons: RayonLink[] }) {
           <p>
             © {year} {t("footer.rights")}
           </p>
-          <p>{t("footer.madeIn")}</p>
+          <p className="flex items-center gap-2">
+            <span>{t("footer.madeIn")}</span>
+            <span aria-hidden="true">·</span>
+            <Link href="/credits-photos" className="underline-offset-2 hover:text-white hover:underline">
+              {t("footer.credits")}
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

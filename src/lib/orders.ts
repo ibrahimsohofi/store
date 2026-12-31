@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import type { RowDataPacket, ResultSetHeader, PoolConnection } from "mysql2/promise";
-import { queryCatalogue, queryWebsite, withWebsiteTransaction } from "@/lib/db";
+import { isConnectionFailure, queryCatalogue, queryWebsite, withWebsiteTransaction } from "@/lib/db";
 import { PRICE_ON_REQUEST_MAX } from "@/lib/format";
 import { siteConfig } from "@/lib/site-config";
 import { type DeliveryMethod, ORDER_STATUSES, type OrderStatus } from "@/lib/order-statuses";
@@ -141,6 +141,7 @@ export type OrderProblem = {
 export type CreateOrderResult =
   | { ok: true; orderNumber: string }
   | { ok: false; error: "stock"; problems: OrderProblem[] }
+  | { ok: false; error: "unavailable" }
   | { ok: false; error: "server" };
 
 type CatalogueRow = RowDataPacket & {
@@ -258,6 +259,8 @@ export async function createOrder(draft: OrderDraft): Promise<CreateOrderResult>
     }
     return { ok: false, error: "server" };
   } catch (error) {
+    // No database reachable (deployment without a hosted MySQL): the order cannot be stored.
+    if (isConnectionFailure(error)) return { ok: false, error: "unavailable" };
     console.error("[orders] createOrder failed:", (error as Error).message);
     return { ok: false, error: "server" };
   }
@@ -447,15 +450,18 @@ export function validateContactPayload(
   return { ok: true, draft: { name, contact, message } };
 }
 
-export async function saveContactMessage(draft: ContactDraft): Promise<boolean> {
+export async function saveContactMessage(
+  draft: ContactDraft,
+): Promise<"ok" | "unavailable" | "failed"> {
   try {
     await queryWebsite(
       `INSERT INTO contact_messages (name, contact, message) VALUES (?, ?, ?)`,
       [draft.name, draft.contact, draft.message],
     );
-    return true;
+    return "ok";
   } catch (error) {
+    if (isConnectionFailure(error)) return "unavailable";
     console.error("[contact] saveContactMessage failed:", (error as Error).message);
-    return false;
+    return "failed";
   }
 }

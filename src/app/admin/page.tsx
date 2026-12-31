@@ -1,4 +1,4 @@
-import { Clock, Lock, LogOut, MapPin, MessageCircle, Phone, Search, Store, Truck, X } from "lucide-react";
+import { Clock, DatabaseZap, Lock, LogOut, MapPin, MessageCircle, Phone, Search, Store, Truck, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { loginAction, logoutAction } from "@/app/admin/actions";
@@ -7,7 +7,8 @@ import { ProductVisual } from "@/components/shop/ProductVisual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { isAdmin } from "@/lib/admin-auth";
+import { ADMIN_PASSCODE_READY, isAdmin } from "@/lib/admin-auth";
+import { websiteReachable } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { DictionaryKey } from "@/lib/i18n";
 import { getServerI18n, type ServerI18n } from "@/lib/i18n/server";
@@ -36,6 +37,25 @@ export default async function AdminPage({ searchParams }: Props) {
   const sp = await searchParams;
   const { t, tp, lang } = await getServerI18n();
   const admin = await isAdmin();
+
+  if (!admin && !ADMIN_PASSCODE_READY) {
+    return (
+      <section className="container-shop py-12 md:py-16">
+        <div className="paper-card mx-auto max-w-md rounded-3xl p-6 sm:p-8">
+          <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-brand">
+            <Lock className="size-5" />
+          </span>
+          <p className="kicker mt-5 text-brand">{t("admin.kicker")}</p>
+          <h1 className="mt-2 font-display text-[2rem] leading-tight text-navy dark:text-foreground">
+            {t("admin.lockedTitle")}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t("admin.lockedText")}
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   if (!admin) {
     return (
@@ -69,6 +89,25 @@ export default async function AdminPage({ searchParams }: Props) {
           </form>
           <p className="mt-4 text-[0.6875rem] leading-relaxed text-muted-foreground">
             {t("admin.lead")}
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!(await websiteReachable())) {
+    return (
+      <section className="container-shop py-12 md:py-16">
+        <div className="paper-card mx-auto max-w-lg rounded-3xl p-6 sm:p-8">
+          <span className="flex size-12 items-center justify-center rounded-xl bg-due-soft text-due">
+            <DatabaseZap className="size-5" />
+          </span>
+          <p className="kicker mt-5 text-brand">{t("admin.kicker")}</p>
+          <h1 className="mt-2 font-display text-[1.9rem] leading-tight text-navy dark:text-foreground">
+            {t("admin.unavailableTitle")}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            {t("admin.unavailableText")}
           </p>
         </div>
       </section>

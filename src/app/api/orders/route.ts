@@ -36,5 +36,8 @@ export async function POST(request: Request) {
   if (result.error === "stock") {
     return NextResponse.json({ ok: false, error: "stock", problems: result.problems }, { status: 409 });
   }
+  if (result.error === "unavailable") {
+    return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
+  }
   return NextResponse.json({ ok: false, error: "server" }, { status: 500 });
 }

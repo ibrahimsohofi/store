@@ -22,6 +22,7 @@ export function ContactForm() {
   const [sent, setSent] = useState(false);
   const [failed, setFailed] = useState(false);
   const [rateLimited, setRateLimited] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const setValue = (key: FieldKey, value: string) => {
@@ -29,6 +30,7 @@ export function ContactForm() {
     setErrors((current) => ({ ...current, [key]: undefined }));
     setFailed(false);
     setRateLimited(false);
+    setUnavailable(false);
   };
 
   const errorText = (code: string | undefined) => {
@@ -42,6 +44,7 @@ export function ContactForm() {
     setErrors({});
     setFailed(false);
     setRateLimited(false);
+    setUnavailable(false);
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -58,6 +61,8 @@ export function ContactForm() {
         setErrors(data.fields);
       } else if (response.status === 429 || data.error === "rate_limited") {
         setRateLimited(true);
+      } else if (data.error === "unavailable" || response.status === 503) {
+        setUnavailable(true);
       } else {
         setFailed(true);
       }
@@ -158,6 +163,13 @@ export function ContactForm() {
           <p className="flex items-start gap-2 rounded-xl border border-due/30 bg-due-soft px-3.5 py-3 text-xs font-medium leading-relaxed text-due">
             <CircleAlert className="mt-0.5 size-4 shrink-0" />
             {t("contact.errorRateLimit")}
+          </p>
+        )}
+
+        {unavailable && (
+          <p className="flex items-start gap-2 rounded-xl border border-due/30 bg-due-soft px-3.5 py-3 text-xs font-medium leading-relaxed text-due">
+            <CircleAlert className="mt-0.5 size-4 shrink-0" />
+            {t("contact.errorUnavailable")}
           </p>
         )}
 

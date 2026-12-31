@@ -9,7 +9,13 @@ import { categoryVisual } from "@/lib/categories";
 import { localized } from "@/lib/i18n";
 import { getServerI18n } from "@/lib/i18n/server";
 
-export async function ProductCard({ product }: { product: ProductCardData }) {
+export async function ProductCard({
+  product,
+  priority = false,
+}: {
+  product: ProductCardData;
+  priority?: boolean;
+}) {
   const { lang } = await getServerI18n();
   const visual = categoryVisual(product.category_id ?? 0, product.category_name ?? product.name);
   const categoryLabel = product.category_id
@@ -33,6 +39,7 @@ export async function ProductCard({ product }: { product: ProductCardData }) {
           lang={lang}
           size="card"
           showCategory={false}
+          priority={priority}
           className="transition-transform duration-500 group-hover:scale-[1.03]"
         />
         <div className="pointer-events-none absolute end-3 top-3 z-[2]">

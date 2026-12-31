@@ -3,12 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_COOKIE, ADMIN_PASSCODE, hashPasscode, isAdmin } from "@/lib/admin-auth";
+import {
+  ADMIN_COOKIE,
+  ADMIN_PASSCODE,
+  ADMIN_PASSCODE_READY,
+  checkPasscode,
+  hashPasscode,
+  isAdmin,
+} from "@/lib/admin-auth";
 import { ORDER_STATUSES, type OrderStatus, updateOrderStatus } from "@/lib/orders";
 
 export async function loginAction(formData: FormData) {
   const passcode = String(formData.get("passcode") ?? "").trim();
-  if (passcode !== ADMIN_PASSCODE) redirect("/admin?error=1");
+  if (!ADMIN_PASSCODE_READY) redirect("/admin?error=config");
+  if (!checkPasscode(passcode)) redirect("/admin?error=1");
 
   const store = await cookies();
   store.set(ADMIN_COOKIE, hashPasscode(ADMIN_PASSCODE), {

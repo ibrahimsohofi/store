@@ -6,7 +6,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 
@@ -85,22 +84,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const hydrated = useRef(false);
 
   useEffect(() => {
     setItems(readStored());
     setMounted(true);
-    hydrated.current = true;
   }, []);
 
+  // Persist only once the stored cart has been read: writing the pre-hydration empty list would
+  // erase the cart of a visitor reloading /commande or /panier (and StrictMode double-mounts).
   useEffect(() => {
-    if (!hydrated.current) return;
+    if (!mounted) return;
     try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch {
       /* storage blocked: cart stays in memory */
     }
-  }, [items]);
+  }, [items, mounted]);
 
   // Keep several tabs of the shop in sync.
   useEffect(() => {

@@ -200,7 +200,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         {/* ---------------------------------------------------------- visual -- */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className="paper-card overflow-hidden rounded-3xl p-2.5 sm:p-3">
-            <ProductVisual product={product} lang={lang} size="detail" showCategory={false} />
+            <ProductVisual product={product} lang={lang} size="detail" showCategory={false} priority />
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[
