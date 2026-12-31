@@ -4,12 +4,11 @@ import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header, Ticker } from "@/components/layout/Header";
 import { AppProviders } from "@/components/providers/AppProviders";
-import { JsonLd } from "@/components/seo/JsonLd";
+import { accountSummary, getCurrentAccount } from "@/lib/accounts";
 import { getCategories } from "@/lib/catalogue";
 import { dirFor } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
 import { toRayonLinks } from "@/lib/nav";
-import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
 const SITE_DESCRIPTION =
@@ -81,8 +80,13 @@ const THEME_SCRIPT = `try{if(JSON.parse(localStorage.getItem("darkMode")||"false
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [lang, categories] = await Promise.all([getLang(), getCategories()]);
+  const [lang, categories, account] = await Promise.all([
+    getLang(),
+    getCategories(),
+    getCurrentAccount(),
+  ]);
   const rayons = toRayonLinks(categories);
+  const accountInfo = account ? accountSummary(account) : null;
 
   return (
     <html lang={lang} dir={dirFor(lang)} suppressHydrationWarning>
@@ -90,17 +94,18 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={FONT_HREF} precedence="default" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <Script id="theme-init" strategy="beforeInteractive">
+          {THEME_SCRIPT}
+        </Script>
         <a
           href="#contenu"
           className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg"
         >
           {lang === "ar" ? "الانتقال إلى المحتوى" : "Aller au contenu"}
         </a>
-        <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <AppProviders initialLang={lang}>
           <Ticker />
-          <Header rayons={rayons} />
+          <Header rayons={rayons} account={accountInfo} />
           <main id="contenu" className="flex-1 outline-none">
             {children}
           </main>

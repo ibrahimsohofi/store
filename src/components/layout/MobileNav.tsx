@@ -1,14 +1,16 @@
 "use client";
 
-import { ChevronRight, Menu, Moon, Sun } from "lucide-react";
+import { ChevronRight, LogOut, Menu, Moon, ShoppingBag, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { logoutAction } from "@/app/account-actions";
 import { Logo } from "@/components/brand/Logo";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import type { AccountSummary } from "@/lib/accounts";
 import { categoryVisual } from "@/lib/categories";
 import { localized } from "@/lib/i18n";
 import type { RayonLink } from "@/lib/nav";
@@ -22,7 +24,13 @@ const LINKS = [
   { href: "/suivi", key: "nav.tracking" },
 ] as const;
 
-export function MobileNav({ rayons }: { rayons: RayonLink[] }) {
+export function MobileNav({
+  rayons,
+  account,
+}: {
+  rayons: RayonLink[];
+  account: AccountSummary | null;
+}) {
   const { t, lang, dir, setLang } = useLanguage();
   const { theme, toggleTheme, mounted } = useTheme();
   const pathname = usePathname();
@@ -70,6 +78,70 @@ export function MobileNav({ rayons }: { rayons: RayonLink[] }) {
               );
             })}
           </nav>
+
+          {/* ---------------------------------------------------- account -- */}
+          <div className="mt-5 border-t border-border pt-4">
+            {account ? (
+              <>
+                <p className="kicker flex items-center gap-2 text-muted-foreground">
+                  <UserRound className="size-3.5 text-brand" />
+                  <span className="truncate">{account.email}</span>
+                </p>
+                <div className="mt-2 grid gap-0.5">
+                  <SheetClose asChild>
+                    <Link
+                      href="/compte"
+                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-secondary"
+                    >
+                      {t("nav.account")}
+                      <ChevronRight className="size-4 opacity-40 rtl:rotate-180" />
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Link
+                      href="/compte/commandes"
+                      className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-secondary"
+                    >
+                      <span className="flex items-center gap-2">
+                        <ShoppingBag className="size-4 text-muted-foreground" />
+                        {t("account.nav.orders")}
+                      </span>
+                      <ChevronRight className="size-4 opacity-40 rtl:rotate-180" />
+                    </Link>
+                  </SheetClose>
+                </div>
+                <form action={logoutAction} className="mt-2">
+                  <button
+                    type="submit"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  >
+                    <LogOut className="size-4 rtl:rotate-180" />
+                    {t("nav.logout")}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <SheetClose asChild>
+                  <Link
+                    href="/connexion"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-border px-3 py-2.5 text-sm font-semibold transition-colors hover:border-brand/40 hover:bg-secondary"
+                  >
+                    <UserRound className="size-4 text-brand" />
+                    {t("nav.login")}
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link
+                    href="/inscription"
+                    className="flex items-center justify-center rounded-xl bg-navy px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy-deep"
+                  >
+                    {t("nav.signup")}
+                  </Link>
+                </SheetClose>
+              </div>
+            )}
+          </div>
 
           <p className="kicker mt-6 text-muted-foreground">{t("nav.rayons")}</p>
           <div className="mt-2 grid gap-0.5">

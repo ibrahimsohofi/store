@@ -15,8 +15,17 @@ export async function Footer({ rayons }: { rayons: RayonLink[] }) {
   const helpLinks = [
     { href: "/catalogue", label: t("footer.catalogue") },
     { href: "/suivi", label: t("footer.tracking") },
+    { href: "/compte", label: t("footer.account") },
+    { href: "/faq", label: t("footer.faq") },
     { href: "/a-propos", label: t("footer.aboutLink") },
     { href: "/contact", label: t("footer.contactLink") },
+  ];
+
+  const legalLinks = [
+    { href: "/livraison", label: t("footer.delivery") },
+    { href: "/cgv", label: t("footer.cgv") },
+    { href: "/confidentialite", label: t("footer.privacy") },
+    { href: "/devis", label: t("doc.devis") },
   ];
 
   return (
@@ -103,16 +112,26 @@ export async function Footer({ rayons }: { rayons: RayonLink[] }) {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-shop flex flex-col items-start gap-1.5 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-shop flex flex-col gap-3 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {t("footer.rights")}
           </p>
-          <p className="flex items-center gap-2">
-            <span>{t("footer.madeIn")}</span>
-            <span aria-hidden="true">·</span>
-            <Link href="/credits-photos" className="underline-offset-2 hover:text-white hover:underline">
+          <nav aria-label={t("doc.kicker")} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            {legalLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="whitespace-nowrap transition-colors hover:text-white"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link href="/credits-photos" className="whitespace-nowrap transition-colors hover:text-white">
               {t("footer.credits")}
             </Link>
+          </nav>
+          <p className="flex items-center gap-2">
+            <span>{t("footer.madeIn")}</span>
           </p>
         </div>
       </div>

@@ -16,6 +16,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/a-propos"), lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: absoluteUrl("/contact"), lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: absoluteUrl("/suivi"), lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl("/faq"), lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    { url: absoluteUrl("/livraison"), lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    { url: absoluteUrl("/cgv"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    {
+      url: absoluteUrl("/confidentialite"),
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    { url: absoluteUrl("/devis"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
   ];
 
   const rayonRoutes: MetadataRoute.Sitemap = categories.map((category) => ({

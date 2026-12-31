@@ -269,6 +269,161 @@ const arOverflow = await arp.evaluate(
 );
 log("mobile arabic no overflow", arOverflow <= 1, "overflow=" + arOverflow);
 
+/* ------------------------------------------------------- customer account -- */
+const accCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const ap = await accCtx.newPage();
+ap.on("console", (msg) => {
+  if (msg.type() === "error") consoleErrors.push("account: " + msg.text());
+});
+ap.on("pageerror", (err) => consoleErrors.push("account pageerror: " + err.message));
+
+const stamp = Date.now();
+const accEmail = `e2e-${stamp}@example.test`;
+const accPassword = `Essai${stamp % 100000}pass`;
+const accName = "Cliente E2E";
+
+// signup
+await ap.goto(BASE + "/inscription", { waitUntil: "networkidle" });
+await ap.screenshot({ path: `${SHOTS}/30-signup.png` });
+await ap.fill("#signup-name", accName);
+await ap.fill("#signup-phone", "0612345678");
+await ap.fill("#signup-email", accEmail);
+await ap.fill("#signup-password", accPassword);
+await ap.fill("#signup-confirm", accPassword);
+await ap.check("#signup-terms");
+await ap.getByRole("button", { name: "Créer mon compte" }).click();
+await waitPath(ap, /\/compte$/);
+await ap.waitForTimeout(800);
+log("signup redirects to account", /\/compte$/.test(ap.url()), ap.url());
+log(
+  "account dashboard greeting",
+  (await ap.locator("h1").innerText()).includes("Bonjour"),
+  await ap.locator("h1").innerText(),
+);
+log("header shows account menu", (await ap.locator('header button[aria-label="Mon compte"]').count()) === 1);
+await ap.screenshot({ path: `${SHOTS}/31-account.png`, fullPage: true });
+
+// empty order history
+await ap.goto(BASE + "/compte/commandes", { waitUntil: "networkidle" });
+log(
+  "account orders empty state",
+  (await ap.locator("body").innerText()).includes("Vous n'avez pas encore de commande"),
+);
+
+// settings: save a city + address
+await ap.goto(BASE + "/compte/parametres", { waitUntil: "networkidle" });
+await ap.fill("#profile-city", "Rabat");
+await ap.fill("#profile-address", "12 rue des Essais");
+await ap.getByRole("button", { name: "Enregistrer" }).click();
+await ap.getByText("Informations enregistrées.").waitFor({ timeout: 8000 });
+log("account profile saved", true);
+await ap.screenshot({ path: `${SHOTS}/32-account-settings.png`, fullPage: true });
+
+// logged-in checkout is pre-filled, order lands in the account history
+await ap.goto(BASE + "/produit/558", { waitUntil: "networkidle" });
+await ap.getByRole("button", { name: /Ajouter au panier/ }).first().click();
+await ap.waitForSelector("[data-sonner-toast]", { timeout: 8000 });
+await ap.goto(BASE + "/commande", { waitUntil: "networkidle" });
+await ap.waitForTimeout(1000);
+log(
+  "checkout pre-filled from account",
+  (await ap.inputValue("#customerName")) === accName &&
+    (await ap.inputValue("#city")) === "Rabat" &&
+    (await ap.inputValue("#email")) === accEmail,
+  `${await ap.inputValue("#customerName")} / ${await ap.inputValue("#city")}`,
+);
+await ap.screenshot({ path: `${SHOTS}/33-checkout-prefilled.png` });
+await ap.getByRole("button", { name: "Envoyer la commande" }).click();
+await waitPath(ap, /\/commande\/SB-/);
+await ap.waitForTimeout(1200);
+const accOrderNumber = ap.url().split("/").pop();
+log("logged-in order placed", /SB-[A-Z0-9]{6}/.test(accOrderNumber), accOrderNumber);
+
+await ap.goto(BASE + "/compte/commandes", { waitUntil: "networkidle" });
+const ordersText = await ap.locator("body").innerText();
+log("order listed in account history", ordersText.includes(accOrderNumber), accOrderNumber);
+await ap.screenshot({ path: `${SHOTS}/34-account-orders.png`, fullPage: true });
+
+// logout from the header menu
+await ap.locator('header button[aria-label="Mon compte"]').click();
+await ap.getByRole("menuitem", { name: "Se déconnecter" }).click();
+await waitPath(ap, /\/$/);
+await ap.waitForTimeout(600);
+log("logout returns home", /\/$/.test(new URL(ap.url()).pathname), ap.url());
+log("header shows login link", (await ap.locator('header a[aria-label="Connexion"]').count()) === 1);
+
+// guests are redirected to /connexion?next=
+await ap.goto(BASE + "/compte", { waitUntil: "networkidle" });
+log("guest redirected to login", ap.url().includes("/connexion"), ap.url());
+await ap.screenshot({ path: `${SHOTS}/35-login.png` });
+
+// wrong password shows an error
+await ap.fill("#login-email", accEmail);
+await ap.fill("#login-password", "MauvaisMotDePasse9");
+await ap.getByRole("button", { name: "Se connecter" }).click();
+await ap.getByText("E-mail ou mot de passe incorrect.").waitFor({ timeout: 8000 });
+log("login rejects wrong password", true);
+
+// right password returns to the account
+await ap.fill("#login-password", accPassword);
+await ap.getByRole("button", { name: "Se connecter" }).click();
+await waitPath(ap, /\/compte$/);
+await ap.waitForTimeout(600);
+log("login succeeds", /\/compte$/.test(ap.url()), ap.url());
+
+// public information pages + FAQ
+await ap.goto(BASE + "/faq", { waitUntil: "networkidle" });
+const faqTrigger = ap.locator("[data-slot='accordion-trigger']").first();
+await faqTrigger.click();
+await ap.waitForTimeout(400);
+log("faq accordion opens", (await ap.locator("[data-slot='accordion-content']").first().innerText()).length > 40);
+await ap.screenshot({ path: `${SHOTS}/36-faq.png`, fullPage: true });
+for (const [path, needle] of [
+  ["/livraison", "Retrait au magasin ou livraison"],
+  ["/cgv", "Conditions générales de vente"],
+  ["/confidentialite", "Politique de confidentialité"],
+  ["/devis", "devis"],
+]) {
+  await ap.goto(BASE + path, { waitUntil: "networkidle" });
+  const body = await ap.locator("body").innerText();
+  log(`info page ${path}`, body.includes(needle), (await ap.locator("h1").innerText()).slice(0, 60));
+}
+await ap.screenshot({ path: `${SHOTS}/37-doc-page.png`, fullPage: true });
+const docOverflow = await ap.evaluate(
+  () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+);
+log("doc page no overflow", docOverflow <= 1, "overflow=" + docOverflow);
+
+// forgot password page links back to login
+await ap.goto(BASE + "/mot-de-passe-oublie", { waitUntil: "networkidle" });
+log(
+  "forgot password page",
+  (await ap.locator("body").innerText()).includes("Mot de passe oublié") &&
+    (await ap.locator('a[href="/connexion"]').count()) > 0,
+);
+await ap.screenshot({ path: `${SHOTS}/38-forgot-password.png`, fullPage: true });
+
+// mobile: login/signup links in the sheet
+const accMobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const am = await accMobile.newPage();
+await am.goto(BASE + "/", { waitUntil: "networkidle" });
+await am.locator('button[aria-label="Ouvrir le menu"]').click();
+await am.locator('[role="dialog"]').waitFor({ state: "visible", timeout: 6000 });
+await am.waitForTimeout(400);
+log("mobile menu has login link", (await am.locator('[role="dialog"]').innerText()).includes("Connexion"));
+await am.screenshot({ path: `${SHOTS}/39-mobile-menu-account.png` });
+const authOverflow = await am.evaluate(() => {
+  const dialog = document.querySelector('[role="dialog"]');
+  return dialog ? dialog.scrollWidth - dialog.clientWidth : 0;
+});
+log("mobile menu account block no overflow", authOverflow <= 1, "overflow=" + authOverflow);
+await am.goto(BASE + "/connexion", { waitUntil: "networkidle" });
+const loginOverflow = await am.evaluate(
+  () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+);
+log("mobile login page no overflow", loginOverflow <= 1, "overflow=" + loginOverflow);
+await am.screenshot({ path: `${SHOTS}/40-mobile-login.png`, fullPage: true });
+
 log("no console errors", consoleErrors.length === 0, consoleErrors.slice(0, 5).join(" || "));
 
 await browser.close();

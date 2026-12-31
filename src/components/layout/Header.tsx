@@ -3,6 +3,7 @@
 import { ChevronDown, Truck, FileText, Gauge, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AccountMenu } from "@/components/account/AccountMenu";
 import { Logo } from "@/components/brand/Logo";
 import { CartButton } from "@/components/layout/CartButton";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
@@ -18,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { AccountSummary } from "@/lib/accounts";
 import { categoryVisual } from "@/lib/categories";
 import { localized } from "@/lib/i18n";
 import type { RayonLink } from "@/lib/nav";
@@ -53,14 +55,20 @@ const LINKS = [
   { href: "/contact", label: "nav.contact" },
 ] as const;
 
-export function Header({ rayons }: { rayons: RayonLink[] }) {
+export function Header({
+  rayons,
+  account,
+}: {
+  rayons: RayonLink[];
+  account: AccountSummary | null;
+}) {
   const { t, lang } = useLanguage();
   const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-navy text-white shadow-[0_14px_34px_-22px_rgba(3,20,42,0.95)] dark:bg-[#071627]">
       <div className="container-shop flex h-16 items-center gap-2 md:h-[4.5rem] md:gap-3">
-        <MobileNav rayons={rayons} />
+        <MobileNav rayons={rayons} account={account} />
 
         <Logo onDark compact tagline={t("brand.tagline")} className="me-auto shrink-0 lg:me-0" />
 
@@ -138,6 +146,7 @@ export function Header({ rayons }: { rayons: RayonLink[] }) {
           <HeaderSearch className="hidden xl:block xl:w-44 2xl:w-64" />
           <LanguageSwitcher className="hidden shrink-0 md:flex" />
           <ThemeToggle className="hidden shrink-0 md:flex" />
+          <AccountMenu account={account} />
           <CartButton className="shrink-0" />
         </div>
       </div>

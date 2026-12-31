@@ -1,7 +1,7 @@
 // Prepares the databases the storefront needs, before `next dev` starts.
 //
 //   1. starts the local MariaDB / MySQL service when nothing listens on DB_PORT
-//   2. creates the website database (orders, order_items, contact_messages)
+//   2. creates the website database (orders, order_items, contact_messages, accounts, sessions)
 //   3. imports manager/databases/*.sql when the catalogue databases are missing
 //
 // Run by `bun run dev` (bun loads .env automatically). Safe to run again and again.
@@ -108,7 +108,47 @@ const WEBSITE_SCHEMA = [
      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
      INDEX idx_messages_created (created_at)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  // Customer accounts (login / signup). Same DDL as src/lib/account-schema.ts.
+  `CREATE TABLE IF NOT EXISTS accounts (
+     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+     full_name VARCHAR(120) NOT NULL,
+     phone VARCHAR(40) NOT NULL,
+     email VARCHAR(160) NOT NULL,
+     password_hash VARCHAR(255) NOT NULL,
+     city VARCHAR(120) NULL,
+     address VARCHAR(255) NULL,
+     delivery_method ENUM('pickup','delivery') NOT NULL DEFAULT 'pickup',
+     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+     UNIQUE KEY uq_accounts_email (email),
+     INDEX idx_accounts_created (created_at)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+     account_id INT UNSIGNED NOT NULL,
+     token_hash CHAR(64) NOT NULL,
+     user_agent VARCHAR(255) NULL,
+     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+     expires_at TIMESTAMP NOT NULL,
+     UNIQUE KEY uq_sessions_token (token_hash),
+     INDEX idx_sessions_account (account_id),
+     INDEX idx_sessions_expires (expires_at),
+     CONSTRAINT fk_sessions_account FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
+
+/** `orders.account_id` links an order to the customer account that placed it (NULL = guest). */
+async function ensureOrderAccountColumn(conn) {
+  const [rows] = await conn.query(
+    `SELECT COUNT(*) AS n FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'account_id'`,
+  );
+  if (Number(rows[0]?.n ?? 0) === 0) {
+    await conn.query(
+      "ALTER TABLE orders ADD COLUMN account_id INT UNSIGNED NULL, ADD INDEX idx_orders_account (account_id)",
+    );
+  }
+}
 
 async function ensureWebsiteSchema(conn) {
   await conn.query(
@@ -116,6 +156,7 @@ async function ensureWebsiteSchema(conn) {
   );
   await conn.changeUser({ database: WEBSITE_DB });
   for (const statement of WEBSITE_SCHEMA) await conn.query(statement);
+  await ensureOrderAccountColumn(conn);
 }
 
 async function databaseExists(conn, name) {

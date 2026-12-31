@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import type { RowDataPacket, ResultSetHeader, PoolConnection } from "mysql2/promise";
+import { ensureAccountSchema } from "@/lib/account-schema";
 import { isConnectionFailure, queryCatalogue, queryWebsite, withWebsiteTransaction } from "@/lib/db";
 import { PRICE_ON_REQUEST_MAX } from "@/lib/format";
 import { siteConfig } from "@/lib/site-config";
@@ -152,8 +153,14 @@ type CatalogueRow = RowDataPacket & {
   category_id: number | null;
 };
 
-export async function createOrder(draft: OrderDraft): Promise<CreateOrderResult> {
+export async function createOrder(
+  draft: OrderDraft,
+  /** Customer account that placed the order (null / omitted for guest checkout). */
+  accountId: number | null = null,
+): Promise<CreateOrderResult> {
   try {
+    // Makes sure `orders.account_id` exists before the INSERT below uses it.
+    if (accountId !== null) await ensureAccountSchema();
     const ids = draft.items.map((item) => item.id);
     const rows = await queryCatalogue<CatalogueRow>(
       `SELECT id, name, selling_price, remaining_stock, category_id
@@ -215,8 +222,8 @@ export async function createOrder(draft: OrderDraft): Promise<CreateOrderResult>
           const [result] = await conn.query<ResultSetHeader>(
             `INSERT INTO orders
                (order_number, customer_name, phone, email, city, address, delivery_method, notes,
-                status, items_count, subtotal, total, has_quote)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)`,
+                status, items_count, subtotal, total, has_quote, account_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)`,
             [
               number,
               draft.customerName,
@@ -230,6 +237,7 @@ export async function createOrder(draft: OrderDraft): Promise<CreateOrderResult>
               subtotal,
               subtotal,
               hasQuote ? 1 : 0,
+              accountId,
             ],
           );
           const orderId = result.insertId;
@@ -369,6 +377,37 @@ export async function listOrders(options: OrderListOptions = {}): Promise<Order[
     return orderRows.map((row) => mapOrder(row, grouped.get(Number(row.id)) ?? []));
   } catch (error) {
     console.error("[orders] listOrders failed:", (error as Error).message);
+    return [];
+  }
+}
+
+/** Order history of a customer account, newest first. */
+export async function listOrdersByAccount(accountId: number, limit = 50): Promise<Order[]> {
+  const cap = Math.min(Math.max(limit, 1), 200);
+  try {
+    if (!(await ensureAccountSchema())) return [];
+    const orderRows = await queryWebsite<RowDataPacket>(
+      `SELECT * FROM orders WHERE account_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`,
+      [accountId, cap],
+    );
+    if (orderRows.length === 0) return [];
+    const ids = orderRows.map((row) => Number(row.id));
+    const itemRows = await queryWebsite<RowDataPacket>(
+      `SELECT * FROM order_items WHERE order_id IN (?) ORDER BY id ASC`,
+      [ids],
+    );
+    const grouped = new Map<number, OrderItem[]>();
+    for (const row of itemRows) {
+      const key = Number(row.order_id);
+      const list = grouped.get(key) ?? [];
+      list.push(mapItem(row));
+      grouped.set(key, list);
+    }
+    return orderRows.map((row) => mapOrder(row, grouped.get(Number(row.id)) ?? []));
+  } catch (error) {
+    if (!isConnectionFailure(error)) {
+      console.error("[orders] listOrdersByAccount failed:", (error as Error).message);
+    }
     return [];
   }
 }

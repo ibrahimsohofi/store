@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
+import { getCurrentAccount } from "@/lib/accounts";
 import { getServerI18n } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CheckoutPage() {
   const { t } = await getServerI18n();
+  const account = await getCurrentAccount();
 
   return (
     <section className="container-shop pt-8 pb-10 md:pt-10">
@@ -25,7 +27,21 @@ export default async function CheckoutPage() {
         {t("checkout.lead")}
       </p>
       <div className="mt-8">
-        <CheckoutForm />
+        <CheckoutForm
+          defaults={
+            account
+              ? {
+                  customerName: account.fullName,
+                  phone: account.phone,
+                  email: account.email,
+                  city: account.city ?? "",
+                  address: account.address ?? "",
+                  deliveryMethod: account.deliveryMethod,
+                  accountEmail: account.email,
+                }
+              : undefined
+          }
+        />
       </div>
     </section>
   );

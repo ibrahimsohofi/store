@@ -10,8 +10,18 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Private & transactional pages: order inbox, cart, checkout, order numbers, APIs.
-        disallow: ["/admin", "/api/", "/panier", "/commande", "/suivi"],
+        // Private & transactional pages: order inbox, cart, checkout, order numbers, accounts, APIs.
+        disallow: [
+          "/admin",
+          "/api/",
+          "/panier",
+          "/commande",
+          "/suivi",
+          "/compte",
+          "/connexion",
+          "/inscription",
+          "/mot-de-passe-oublie",
+        ],
       },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),

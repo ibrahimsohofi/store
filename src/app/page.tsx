@@ -9,6 +9,7 @@ import {
   SectionHeading,
   ServicesSection,
 } from "@/components/home/HomeSections";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +20,7 @@ import {
   getHeroPicks,
 } from "@/lib/catalogue";
 import { getServerI18n } from "@/lib/i18n/server";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,9 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* Site-wide structured data lives on the home page, not in the layout: the layout is
+          re-rendered on client navigations and React does not allow <script> there. */}
+      <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
       {/* ------------------------------------------------------------- hero -- */}
       <section className="pegboard relative overflow-hidden text-white">
         <div className="container-shop relative py-12 md:py-16 lg:py-20">

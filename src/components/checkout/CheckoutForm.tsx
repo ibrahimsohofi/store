@@ -18,20 +18,33 @@ type FieldErrors = Partial<Record<FieldKey, string>>;
 type StockProblem = { id: number; name: string; code: string; available: number };
 type DeliveryMethod = "pickup" | "delivery";
 
-export function CheckoutForm() {
+export type CheckoutDefaults = {
+  customerName?: string;
+  phone?: string;
+  email?: string;
+  city?: string;
+  address?: string;
+  deliveryMethod?: DeliveryMethod;
+  /** Set when the form is pre-filled from a customer account (shows a notice). */
+  accountEmail?: string;
+};
+
+export function CheckoutForm({ defaults }: { defaults?: CheckoutDefaults } = {}) {
   const { items, subtotal, hasQuote, mounted, clearCart } = useCart();
   const { t, lang } = useLanguage();
   const router = useRouter();
 
   const [values, setValues] = useState({
-    customerName: "",
-    phone: "",
-    email: "",
-    city: "",
-    address: "",
+    customerName: defaults?.customerName ?? "",
+    phone: defaults?.phone ?? "",
+    email: defaults?.email ?? "",
+    city: defaults?.city ?? "",
+    address: defaults?.address ?? "",
     notes: "",
   });
-  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("pickup");
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(
+    defaults?.deliveryMethod ?? "pickup",
+  );
   const [errors, setErrors] = useState<FieldErrors>({});
   const [problems, setProblems] = useState<StockProblem[]>([]);
   const [genericError, setGenericError] = useState(false);
@@ -138,6 +151,20 @@ export function CheckoutForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+      {defaults?.accountEmail && (
+        <p className="flex items-center gap-2 rounded-xl border border-gain/30 bg-gain-soft px-3.5 py-3 text-xs font-medium leading-relaxed text-gain lg:col-span-2">
+          <ShieldCheck className="size-4 shrink-0" />
+          <span className="flex-1">
+            {t("checkout.accountPrefill", { email: defaults.accountEmail })}
+          </span>
+          <Link
+            href="/compte/parametres"
+            className="font-semibold underline-offset-2 hover:underline"
+          >
+            {t("account.nav.settings")}
+          </Link>
+        </p>
+      )}
       <div className="flex flex-col gap-5">
         {/* contact */}
         <section className="paper-card rounded-2xl p-5 sm:p-6">

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCurrentAccount } from "@/lib/accounts";
 import { createOrder, validateOrderPayload } from "@/lib/orders";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -29,7 +30,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "validation", fields: parsed.fields }, { status: 400 });
   }
 
-  const result = await createOrder(parsed.draft);
+  // An order placed while logged in is attached to the customer account (guest checkout stays OK).
+  const account = await getCurrentAccount();
+  const result = await createOrder(parsed.draft, account?.id ?? null);
   if (result.ok) {
     return NextResponse.json({ ok: true, orderNumber: result.orderNumber }, { status: 201 });
   }
