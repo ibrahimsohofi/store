@@ -96,7 +96,12 @@
   --radius: 0.75rem;
 }
 
+:root {
+  color-scheme: light;
+}
+
 .dark {
+  color-scheme: dark;
   --navy: #061627;
   --navy-deep: #040f1c;
   --brand: #ff7d1a;

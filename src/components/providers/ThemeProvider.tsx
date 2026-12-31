@@ -15,9 +15,28 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 /** Same localStorage key as the manager apps (`darkMode`, JSON boolean). */
 export const THEME_STORAGE_KEY = "darkMode";
 
+/** Mirrors the choice into a cookie so the server renders the right colours on the next request. */
+export const THEME_COOKIE = "theme";
+
 function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
   document.documentElement.style.colorScheme = theme;
+  try {
+    document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;
+  } catch {
+    /* cookies blocked: the class is still applied for this page view */
+  }
+}
+
+/** Stored preference (localStorage), or null when the visitor never chose a theme. */
+function storedTheme(): Theme | null {
+  try {
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw === null) return null;
+    return JSON.parse(raw) === true ? "dark" : "light";
+  } catch {
+    return null;
+  }
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -25,15 +44,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    let initial: Theme = "light";
-    try {
-      if (JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY) || "false") === true) {
-        initial = "dark";
-      }
-    } catch {
-      /* ignore */
-    }
-    if (document.documentElement.classList.contains("dark")) initial = "dark";
+    // The server already set `class="dark"` from the cookie, so there is no flash on load.
+    const serverTheme: Theme = document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light";
+    const initial = storedTheme() ?? serverTheme;
     setTheme(initial);
     applyTheme(initial);
     setMounted(true);

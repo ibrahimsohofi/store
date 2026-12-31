@@ -8,6 +8,7 @@ import { accountSummary, getCurrentAccount } from "@/lib/accounts";
 import { getCategories } from "@/lib/catalogue";
 import { dirFor } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n/server";
+import { getTheme } from "@/lib/theme";
 import { toRayonLinks } from "@/lib/nav";
 import { siteConfig } from "@/lib/site-config";
 
@@ -74,29 +75,30 @@ export const viewport: Viewport = {
 const FONT_HREF =
   "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Kufi+Arabic:wght@500;600;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap";
 
-// Theme before first paint (same localStorage key as the manager apps).
-const THEME_SCRIPT = `try{if(JSON.parse(localStorage.getItem("darkMode")||"false")===true){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}}catch(e){}`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [lang, categories, account] = await Promise.all([
+  const [lang, categories, account, theme] = await Promise.all([
     getLang(),
     getCategories(),
     getCurrentAccount(),
+    getTheme(),
   ]);
   const rayons = toRayonLinks(categories);
   const accountInfo = account ? accountSummary(account) : null;
 
   return (
-    <html lang={lang} dir={dirFor(lang)} suppressHydrationWarning>
+    <html
+      lang={lang}
+      dir={dirFor(lang)}
+      className={theme === "dark" ? "dark" : undefined}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="stylesheet" href={FONT_HREF} precedence="default" />
-        <Script id="theme-init" strategy="beforeInteractive">
-          {THEME_SCRIPT}
-        </Script>
         <a
           href="#contenu"
           className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg"
